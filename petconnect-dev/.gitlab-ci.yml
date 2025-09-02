@@ -1,0 +1,71 @@
+# Define the stages of the CI/CD pipeline
+stages:
+  - test     # Stage for running tests
+  - build    # Stage for building Docker images
+  - deploy
+include:
+  - 'deploy.yml'
+
+# Define global variables used across jobs
+variables:
+  REGISTRY_URL: "gitlab.fdmci.hva.nl:5050/se-specialization-2024-1/projects-tse2/team-rocket/petconnect"  # Docker registry URL
+  TAG: "latest"  # Docker image tag
+  VITE_APP_BACKEND_URL: "https://api-petconnect-ahbzcwfpb7bga5as.westeurope-01.azurewebsites.net/" #WARNING, MUST CONTAIN TRAILING /
+
+
+# Job to build and push the backend Docker image
+build_push_backend:
+  stage: build  # Assign to the build stage
+  image: docker:latest  # Use the latest Docker image
+  before_script:
+    - cd pet-connect-backend
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $REGISTRY_URL
+  tags:
+    - hva  # Runner tags to select the appropriate runner
+  script:
+    - docker build -t $REGISTRY_URL/pet-connect-backend:latest .  # Build the backend image using a specific Dockerfile
+    - docker push $REGISTRY_URL/pet-connect-backend:latest  # Push the backend image to the registry
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+
+# Job to build and push the frontend Docker image
+build_push_frontend:
+  stage: build  # Assign to the build stage
+  image: docker:latest  # Use the latest Docker image
+  before_script:
+    - cd pet-connect-frontend
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $REGISTRY_URL
+  tags:
+    - hva  # Runner tags to select the appropriate runner
+  script:
+    - docker build --build-arg VITE_APP_BACKEND_URL=$VITE_APP_BACKEND_URL -t $REGISTRY_URL/pet-connect-frontend:latest .  # Build the frontend image using a specific Dockerfile
+    - docker push $REGISTRY_URL/pet-connect-frontend:latest  # Push the frontend image to the registry
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+test_frontend:
+  stage: test
+  image: node:20
+  tags:
+    - hva
+  script:
+    - cd pet-connect-frontend
+    - npm install
+    - echo "Running tests..."
+    - npm run test:ci
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+
+test_backend:
+  stage: test
+  image: python:3.11
+  tags:
+    - hva
+  script:
+    - cd pet-connect-backend
+    - pip install -r requirements.txt
+    - python manage.py test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

@@ -1,0 +1,21 @@
+import { fileURLToPath } from 'node:url'
+import { mergeConfig, defineConfig, configDefaults } from 'vitest/config'
+import viteConfig from './vite.config'
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    build: {
+      assetsDir: 'assets',
+    },
+    plugins: [
+    ],
+    test: {
+      globals:true,
+      setupFiles: "./vitest.setup.js",
+      environment: 'jsdom',
+      exclude: [...configDefaults.exclude, 'e2e/**'],
+      root: fileURLToPath(new URL('./', import.meta.url)),
+    },
+  }),
+)
+

@@ -1,0 +1,10 @@
+services:
+  frontend:
+    image: gitlab.fdmci.hva.nl:5050/se-specialization-2024-1/projects-tse2/team-rocket/petconnect/pet-connect-frontend:latest
+    container_name: frontend
+    environment:
+      WEBSITES_PORT: 80
+    depends_on:
+      - backend
+    ports:
+      - "80:80"

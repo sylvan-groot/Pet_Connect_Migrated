@@ -1,0 +1,79 @@
+@layer tailwind-base, primevue, tailwind-utilities;
+@layer tailwind-base {
+    @tailwind base;
+}
+
+@layer tailwind-utilities {
+    @tailwind components;
+    @tailwind utilities;
+}
+
+.login-register-card {
+    padding-top: 2rem;
+    width: 30%;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 960px) {
+  .login-register-card {
+    width: 80%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .login-register-card {
+      width: 100%;
+      padding: 1rem;
+    }
+  }
+
+.field {
+    margin-bottom: 1.5rem;
+}
+
+.custom-card {
+    overflow: hidden;
+    position: relative;
+    padding-top: 4rem;
+}
+
+.custom-header {
+    background-color: var(--p-primary-color);
+    color: white;
+    font-size: 1.5rem;
+    text-align: center;
+    padding: 1rem;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+.password-border {
+    background: var(--p-inputtext-background);
+    border-bottom: 1px solid var(--p-inputtext-border-color) !important;
+    border-radius: var(--p-inputtext-border-radius);
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+    border-top: transparent;
+    border-left: transparent;
+    border-right: transparent;
+}
+
+.options-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+.stay-logged-in {
+    display: flex;
+    align-items: center;
+}
+
+.submit-text-color {
+    color: white;
+}
